@@ -88,7 +88,8 @@ public final class JobDatabase implements AutoCloseable {
                       version TEXT,
                       browser TEXT,
                       page_url TEXT,
-                      page_title TEXT
+                      page_title TEXT,
+                      source TEXT
                     )
                     """);
             statement.execute("""
@@ -114,6 +115,18 @@ public final class JobDatabase implements AutoCloseable {
                       updated_at TEXT NOT NULL
                     )
                     """);
+            ensureHeartbeatSource(statement);
+        }
+    }
+
+    private static void ensureHeartbeatSource(Statement statement) throws SQLException {
+        try {
+            statement.execute("ALTER TABLE extension_beats ADD COLUMN source TEXT");
+        } catch (SQLException ex) {
+            String message = ex.getMessage() == null ? "" : ex.getMessage().toLowerCase(Locale.ROOT);
+            if (!message.contains("duplicate column")) {
+                throw ex;
+            }
         }
     }
 
@@ -433,31 +446,48 @@ public final class JobDatabase implements AutoCloseable {
     }
 
     public synchronized void addHeartbeat(String at, String version, String browser, String pageUrl, String pageTitle) throws SQLException {
+        addHeartbeat(at, version, browser, pageUrl, pageTitle, "client");
+    }
+
+    public synchronized void addHeartbeat(String at, String version, String browser, String pageUrl, String pageTitle, String source) throws SQLException {
+        String kind = "server".equals(source) ? "server" : "client";
         try (PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO extension_beats(at, version, browser, page_url, page_title) VALUES(?, ?, ?, ?, ?)")) {
+                "INSERT INTO extension_beats(at, version, browser, page_url, page_title, source) VALUES(?, ?, ?, ?, ?, ?)")) {
             statement.setString(1, at);
             statement.setString(2, version);
             statement.setString(3, browser);
             statement.setString(4, pageUrl);
             statement.setString(5, pageTitle);
+            statement.setString(6, kind);
             statement.executeUpdate();
         }
     }
 
     public synchronized Optional<Map<String, Object>> latestHeartbeat() throws SQLException {
-        try (Statement statement = connection.createStatement();
-             ResultSet rows = statement.executeQuery(
-                     "SELECT at, version, browser, page_url, page_title FROM extension_beats ORDER BY id DESC LIMIT 1")) {
-            if (!rows.next()) {
-                return Optional.empty();
+        return latestHeartbeat("client");
+    }
+
+    public synchronized Optional<Map<String, Object>> latestHeartbeat(String source) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                SELECT at, version, browser, page_url, page_title, source
+                FROM extension_beats
+                WHERE COALESCE(source, 'client') = ?
+                ORDER BY id DESC LIMIT 1
+                """)) {
+            statement.setString(1, "server".equals(source) ? "server" : "client");
+            try (ResultSet rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    return Optional.empty();
+                }
+                Map<String, Object> beat = new LinkedHashMap<>();
+                beat.put("at", rows.getString("at"));
+                beat.put("version", rows.getString("version"));
+                beat.put("browser", rows.getString("browser"));
+                beat.put("pageUrl", rows.getString("page_url"));
+                beat.put("pageTitle", rows.getString("page_title"));
+                beat.put("source", rows.getString("source"));
+                return Optional.of(beat);
             }
-            Map<String, Object> beat = new LinkedHashMap<>();
-            beat.put("at", rows.getString("at"));
-            beat.put("version", rows.getString("version"));
-            beat.put("browser", rows.getString("browser"));
-            beat.put("pageUrl", rows.getString("page_url"));
-            beat.put("pageTitle", rows.getString("page_title"));
-            return Optional.of(beat);
         }
     }
 

@@ -1,17 +1,24 @@
 const WEB_VERSION = "1.0.0";
-const SERVER = "http://127.0.0.1:8743";
+const FALLBACK = "http://127.0.0.1:8743";
+
+async function serverOrigin() {
+  const stored = await chrome.storage.local.get(["serverOrigin"]);
+  return stored.serverOrigin || FALLBACK;
+}
 
 async function beat(extra) {
+  const origin = await serverOrigin();
   const stored = await chrome.storage.local.get(["pageUrl", "pageTitle"]);
   const payload = {
     version: WEB_VERSION,
     browser: "Chrome",
+    source: "client",
     pageUrl: stored.pageUrl || "",
     pageTitle: stored.pageTitle || "",
     ...(extra || {})
   };
   try {
-    const response = await fetch(SERVER + "/api/extension/heartbeat", {
+    const response = await fetch(origin + "/api/extension/heartbeat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -19,28 +26,36 @@ async function beat(extra) {
       },
       body: JSON.stringify(payload)
     });
-    const status = await fetch(SERVER + "/api/status").then((res) => res.json());
+    const status = await fetch(origin + "/api/status").then((res) => res.json());
     await chrome.storage.local.set({
       server: "connected",
+      serverOrigin: origin,
       webVersion: status.webVersion || WEB_VERSION,
-      extensionState: status.extension ? status.extension.label : "Connected"
+      extensionState: status.extension && status.extension.client
+        ? status.extension.client.label
+        : "Connected",
+      searchRunner: "Server extension"
     });
-    return { ok: response.ok, webVersion: status.webVersion || WEB_VERSION };
+    return { ok: response.ok, webVersion: status.webVersion || WEB_VERSION, origin };
   } catch (error) {
     await chrome.storage.local.set({ server: "offline", webVersion: WEB_VERSION });
-    return { ok: false, webVersion: WEB_VERSION };
+    return { ok: false, webVersion: WEB_VERSION, origin };
   }
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message && message.type === "page") {
-    chrome.storage.local.set({
-      pageUrl: message.pageUrl || "",
-      pageTitle: message.pageTitle || ""
-    }).then(() => beat());
-    sendResponse({ ok: true });
+  if (!message) return false;
+  if (message.type === "page") {
+    const next = { pageUrl: message.pageUrl || "", pageTitle: message.pageTitle || "" };
+    if (message.server) next.serverOrigin = message.server;
+    chrome.storage.local.set(next).then(() => beat()).then(() => sendResponse({ ok: true }));
+    return true;
   }
-  return true;
+  if (message.type === "popup") {
+    beat().then(sendResponse);
+    return true;
+  }
+  return false;
 });
 
 chrome.runtime.onInstalled.addListener(() => beat());

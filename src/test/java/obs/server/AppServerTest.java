@@ -81,7 +81,9 @@ class AppServerTest {
         assertEquals("1.0.0", status.get("webVersion").asText());
         assertEquals("GovermentVirginiajDMVobs", status.get("name").asText());
         assertEquals(server.port(), status.get("port").asInt());
-        assertEquals("not_seen", status.get("extension").get("state").asText());
+        assertEquals("server", status.get("extension").get("runner").asText());
+        assertEquals("not_seen", status.get("extension").get("client").get("state").asText());
+        assertTrue(status.get("localUrl").asText().contains("127.0.0.1"));
         assertTrue(getText("/").contains("GovermentVirginiajDMVobs"));
     }
 
@@ -125,7 +127,9 @@ class AppServerTest {
         assertEquals(200, response.statusCode());
         assertEquals(1, database.countJobs());
         post("/api/extension/heartbeat", "{\"version\":\"1.0.0\",\"browser\":\"Chrome\",\"pageUrl\":\"https://www.jobs.virginia.gov/jobs/search\",\"pageTitle\":\"Search Page\"}");
-        assertEquals("connected", get("/api/status").get("extension").get("state").asText());
+        JsonNode extension = get("/api/status").get("extension");
+        assertEquals("connected", extension.get("client").get("state").asText());
+        assertEquals("server", extension.get("runner").asText());
         assertTrue(getText("/api/logs/download").contains("Imported 1 listings"));
     }
 

@@ -9,6 +9,7 @@ import obs.log.LogBook;
 import obs.model.Board;
 import obs.model.RunMode;
 import obs.schedule.SchedulePlanner;
+import obs.server.LanAddresses;
 import obs.time.OvernightWindow;
 
 import javax.swing.BorderFactory;
@@ -196,6 +197,11 @@ public final class DesktopFrame extends JFrame {
         panel.add(log);
         panel.add(Box.createHorizontalStrut(12));
         panel.add(new JLabel("Not a government site. Port " + port + "."));
+        List<String> urls = LanAddresses.httpUrls(port);
+        String clients = urls.isEmpty()
+                ? "This computer: http://127.0.0.1:" + port + "/"
+                : "PC or tablet: " + String.join("  ", urls);
+        panel.add(new JLabel(clients));
         return panel;
     }
 
@@ -263,11 +269,11 @@ public final class DesktopFrame extends JFrame {
         clock.setText(OvernightWindow.clock(ZonedDateTime.now(OvernightWindow.ZONE))
                 + "  ·  " + OvernightWindow.describe(ZonedDateTime.now(OvernightWindow.ZONE)));
         try {
-            var beat = database.latestHeartbeat();
+            var beat = database.latestHeartbeat("client");
             if (beat.isEmpty()) {
-                extension.setText("Extension not seen");
+                extension.setText("Server extension runs searches");
             } else {
-                extension.setText("Extension " + beat.get().get("version") + " · " + beat.get().get("browser"));
+                extension.setText("Server extension · client " + beat.get().get("browser"));
             }
             String poll = "";
             if (preferences.mode() == RunMode.POLL) {

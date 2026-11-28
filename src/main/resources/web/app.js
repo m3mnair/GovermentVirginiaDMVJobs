@@ -49,11 +49,7 @@ function renderStatus(status) {
   $("clock").textContent = status.clock;
   $("window-note").textContent = status.overnightNote;
   $("next-run").textContent = status.nextRunNote || "";
-  const extension = status.extension || {};
-  const ext = $("extension-status");
-  ext.dataset.state = extension.state || "not_seen";
-  const version = extension.version && extension.version !== "null" ? " " + extension.version : "";
-  ext.textContent = (extension.label || "Not seen") + version;
+  renderClient(status);
 
   const now = new Date(status.now);
   const eastern = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
@@ -140,6 +136,77 @@ async function toggleBoard(button) {
     renderStatus(await api("/api/boards", { method: "POST", body: JSON.stringify({ boards: ids }) }));
   } catch (error) {
     setPhase(error.message, "error");
+  }
+}
+
+function clientKind() {
+  const ua = navigator.userAgent || "";
+  const ipad = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  const androidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+  const tabletUa = /iPad|Tablet|PlayBook|Silk/i.test(ua) || androidTablet;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (ipad || tabletUa || (coarse && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 600)) {
+    return "tablet";
+  }
+  if (/Chrome\//.test(ua) && !/Edg\/|OPR\//.test(ua)) return "pc-chrome";
+  return "pc";
+}
+
+function renderClient(status) {
+  const extension = status.extension || {};
+  const client = extension.client || {};
+  const kind = clientKind();
+  const searches = $("extension-status");
+  searches.dataset.state = "server";
+  const version = status.webVersion ? " " + status.webVersion : "";
+  searches.textContent = client.state === "connected"
+    ? "Server extension" + version + " · client Chrome connected"
+    : "Server extension" + version;
+
+  const line = $("client-status");
+  const note = $("client-note");
+  const help = $("extension-help");
+  if (kind === "tablet") {
+    line.dataset.state = "server";
+    line.textContent = "Tablet";
+    note.textContent = "This tablet cannot install the extension. The server extension on the host computer runs the searches, and this page shows the same grid.";
+    if (help) help.hidden = true;
+  } else if (kind === "pc-chrome" && client.state === "connected") {
+    line.dataset.state = "connected";
+    line.textContent = "Chrome connected";
+    note.textContent = "Chrome on a PC is connected. The server extension still runs the searches, so a tablet on the same network sees the same listings.";
+    if (help) help.hidden = false;
+  } else if (kind === "pc-chrome") {
+    line.dataset.state = client.state || "not_seen";
+    line.textContent = "No extension";
+    note.textContent = "Chrome on this PC can load the extension. Until it does, the server extension runs the searches.";
+    if (help) help.hidden = false;
+  } else {
+    line.dataset.state = "server";
+    line.textContent = "This browser";
+    note.textContent = "This browser can run and read the listings. The server extension does the searches. Install the extension only in Chrome on a PC.";
+    if (help) help.hidden = false;
+  }
+  const runner = $("client-runner");
+  if (runner) runner.textContent = "Server extension runs the searches.";
+
+  const box = $("client-addresses");
+  box.replaceChildren();
+  const here = document.createElement("span");
+  here.textContent = "This page " + location.origin + "/";
+  box.append(here);
+  const urls = status.clients || [];
+  if (urls.length === 0) {
+    const local = document.createElement("span");
+    local.textContent = "On the host computer " + (status.localUrl || "http://127.0.0.1:" + status.port + "/");
+    box.append(local);
+  } else {
+    urls.forEach((url) => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = "PC or tablet " + url;
+      box.append(link);
+    });
   }
 }
 

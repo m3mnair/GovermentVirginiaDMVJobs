@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="obs-app" content="GovermentVirginiajDMVobs">
   <title>GovermentVirginiajDMVobs</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
@@ -13,15 +14,19 @@
       <p class="family">GovermentVirginiajobs</p>
       <div class="mark" aria-hidden="true">GV</div>
       <h1>Goverment<wbr>VirginiajDMVobs</h1>
-      <p class="lede">A local observer for six public job boards. It reads one page, saves the grid, then follows Next until that control is gone.</p>
+      <p class="lede">Open this desk from a PC or a tablet. The server extension reads each board, one page at a time, until Next is gone.</p>
       <dl class="facts">
         <div>
           <dt>Web version</dt>
           <dd id="web-version">1.0.0</dd>
         </div>
         <div>
-          <dt>Extension</dt>
-          <dd id="extension-status">Checking…</dd>
+          <dt>Searches</dt>
+          <dd id="extension-status">Server extension</dd>
+        </div>
+        <div>
+          <dt>This client</dt>
+          <dd id="client-status">Checking…</dd>
         </div>
         <div>
           <dt>Server</dt>
@@ -47,6 +52,15 @@
         </div>
         <p class="phase" id="phase" aria-live="polite">Loading the desk…</p>
       </header>
+
+      <section class="panel" aria-labelledby="client-heading">
+        <div class="panel-head">
+          <h3 id="client-heading">Clients</h3>
+          <p id="client-runner">Server extension runs the searches.</p>
+        </div>
+        <p class="hint" id="client-note">A tablet uses this page as it is. A PC with Chrome can also load the extension.</p>
+        <div class="addresses" id="client-addresses"></div>
+      </section>
 
       <section class="panel" aria-labelledby="mode-heading">
         <div class="panel-head">
@@ -164,9 +178,10 @@
             <a class="text-link" href="/api/database/download">Download database</a>
             <button type="button" class="danger" id="delete">Delete listings</button>
           </div>
-          <div class="extension-help">
-            <h3>Chromium extension</h3>
-            <p>Load the unpacked folder <code>extension</code> in Chrome. Its name is GovermentVirginiajDMVobs. The popup reports web version <span id="ext-version">1.0.0</span> and whether this server is reachable.</p>
+          <div class="extension-help" id="extension-help">
+            <h3>Chrome on a PC</h3>
+            <p>A tablet cannot install the extension, and it does not need to. The server extension already runs the searches. On a PC, open <code>chrome://extensions</code>, turn on Developer mode, and load the unpacked <code>extension</code> folder. Its name is GovermentVirginiajDMVobs. Web version <span id="ext-version">1.0.0</span>.</p>
+            <p><a class="text-link" id="extension-download" href="/extension.zip">Download the extension</a></p>
           </div>
         </section>
       </div>

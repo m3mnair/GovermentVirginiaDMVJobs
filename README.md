@@ -41,20 +41,25 @@ mvn -q -DskipTests package
 java -jar target/govermentvirginiajdmvobs.jar
 ```
 
-Open http://127.0.0.1:8743 . The desktop window opens on the same port unless you pass `-Dobs.nogui=true`.
+On the computer that runs the program, open http://127.0.0.1:8743 . The same desk is available to a PC or a tablet on the local network. The startup log prints those addresses, and the Clients panel lists them. The desktop window opens unless you pass `-Dobs.nogui=true`.
+
+Searches always run in the browser on the host computer. That is the server extension. A tablet cannot install a Chrome extension, and it does not need one.
 
 The database file is `data/govermentvirginiajdmvobs.db`.
 
 ## Web version and the extension
 
-The console shows **Web version 1.0.0** and the extension status.
+The console shows **Web version 1.0.0**, **Server extension** while searches run on the host, and whether a client Chrome extension is connected.
 
-1. Open `chrome://extensions`.
-2. Turn on Developer mode.
-3. Choose **Load unpacked** and select the `extension` folder.
-4. The extension name is **GovermentVirginiajDMVobs**. Its popup shows the web version and whether the server on port 8743 is connected.
+The client extension is optional, and only on a PC with Chrome:
 
-The extension only reports status. The Java program does the paging.
+1. Open the desk and choose **Download the extension**, or use the `extension` folder on the host.
+2. Open `chrome://extensions`.
+3. Turn on Developer mode.
+4. Choose **Load unpacked** and select that folder.
+5. The extension name is **GovermentVirginiajDMVobs**. Open the desk in that Chrome so it learns the server address. Its popup shows the web version.
+
+If that Chrome extension is not installed, the server extension still runs the searches.
 
 ## Database and log
 
@@ -72,3 +77,4 @@ The extension only reports status. The Java program does the paging.
 | `-Dobs.db=data/govermentvirginiajdmvobs.db` | SQLite file |
 | `-Dobs.delaySeconds=5` | Pause between pages |
 | `-Dobs.nogui=true` | Web console only |
+| `-Dobs.bind=0.0.0.0` | Address the desk listens on. `127.0.0.1` keeps it on this computer only. |

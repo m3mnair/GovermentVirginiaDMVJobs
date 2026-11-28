@@ -6,6 +6,7 @@ import obs.db.JobDatabase;
 import obs.log.LogBook;
 import obs.schedule.RunScheduler;
 import obs.server.AppServer;
+import obs.server.LanAddresses;
 import obs.ui.DesktopFrame;
 
 import javax.swing.SwingUtilities;
@@ -35,9 +36,14 @@ public final class Main {
         AppServer server = new AppServer(preferences, database, logs, capture, scheduler, port, databaseFile);
         server.start();
         scheduler.start();
-        logs.info("Listening on http://127.0.0.1:" + server.port());
+        String local = "http://127.0.0.1:" + server.port() + "/";
+        logs.info("Listening on " + local + " Searches run on the server extension.");
         System.out.println(BuildInfo.NAME + " web version " + BuildInfo.WEB_VERSION);
-        System.out.println("Open http://127.0.0.1:" + server.port());
+        System.out.println("This computer: " + local);
+        for (String url : LanAddresses.httpUrls(server.port())) {
+            System.out.println("PC or tablet: " + url);
+            logs.info("PC or tablet: " + url);
+        }
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             scheduler.shutdown();

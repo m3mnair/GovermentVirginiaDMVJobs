@@ -58,7 +58,7 @@ public final class CaptureService {
         if (!active.compareAndSet(null, context)) {
             return false;
         }
-        contextPhase = "Opening Chromium";
+        contextPhase = "Server extension opening the browser";
         rememberStart();
         executor.submit(() -> execute(context, boards));
         return true;
@@ -76,7 +76,7 @@ public final class CaptureService {
     private void execute(RunContext context, List<Board> boards) {
         String outcome = "OK";
         try {
-            logs.info("Run started. Mode " + context.mode().label() + ". "
+            logs.info("Server extension started. Mode " + context.mode().label() + ". "
                     + boards.size() + " board" + (boards.size() == 1 ? "" : "s") + ". "
                     + "Pause between pages: " + context.pageDelay().toSeconds() + " seconds.");
             try (BoardRunner runner = runners.open()) {

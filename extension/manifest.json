@@ -2,14 +2,15 @@
   "manifest_version": 3,
   "name": "GovermentVirginiajDMVobs",
   "version": "1.0.0",
-  "description": "Reports extension status and web version to the local GovermentVirginiajDMVobs observer.",
+  "description": "Optional Chrome companion. The server extension runs the searches when this is not installed.",
   "permissions": ["storage", "alarms"],
   "host_permissions": [
     "https://www.jobs.virginia.gov/*",
     "https://www.governmentjobs.com/*",
     "https://careers.dc.gov/*",
     "http://127.0.0.1:8743/*",
-    "http://localhost:8743/*"
+    "http://localhost:8743/*",
+    "http://*:8743/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -33,7 +34,10 @@
       "matches": [
         "https://www.jobs.virginia.gov/*",
         "https://www.governmentjobs.com/*",
-        "https://careers.dc.gov/*"
+        "https://careers.dc.gov/*",
+        "http://127.0.0.1:8743/*",
+        "http://localhost:8743/*",
+        "http://*:8743/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"

@@ -18,6 +18,7 @@ import obs.schedule.RunScheduler;
 import obs.schedule.SchedulePlanner;
 import obs.time.OvernightWindow;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -35,6 +36,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -63,7 +66,12 @@ public final class AppServer {
     }
 
     public void start() throws IOException {
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", requestedPort), 0);
+        String bind = setting("obs.bind", "OBS_BIND", "0.0.0.0");
+        try {
+            server = HttpServer.create(new InetSocketAddress(bind, requestedPort), 0);
+        } catch (IOException ex) {
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", requestedPort), 0);
+        }
         server.createContext("/", this::handle);
         server.setExecutor(Executors.newFixedThreadPool(8, task -> {
             Thread thread = new Thread(task, "obs-http");
@@ -118,6 +126,10 @@ public final class AppServer {
                 sendBytes(exchange, 200, "text/plain; charset=utf-8",
                         "attachment; filename=\"GovermentVirginiajDMVobs-log.txt\"",
                         logs.downloadText().getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if ("GET".equals(method) && path.equals("/extension.zip")) {
+                serveExtensionZip(exchange);
                 return;
             }
             if ("GET".equals(method) && path.equals("/api/database/download")) {
@@ -237,7 +249,8 @@ public final class AppServer {
                 Texts.clip(json.path("version").asText(""), 40),
                 Texts.clip(json.path("browser").asText(""), 80),
                 Texts.httpUrl(json.path("pageUrl").asText("")),
-                Texts.clip(json.path("pageTitle").asText(""), 200));
+                Texts.clip(json.path("pageTitle").asText(""), 200),
+                "client");
         sendJson(exchange, 200, JSON.createObjectNode().put("ok", true));
     }
 
@@ -352,6 +365,12 @@ public final class AppServer {
         node.put("family", BuildInfo.FAMILY);
         node.put("webVersion", BuildInfo.WEB_VERSION);
         node.put("port", port());
+        node.put("localUrl", "http://127.0.0.1:" + port() + "/");
+        node.put("searchRunner", "server");
+        ArrayNode clients = node.putArray("clients");
+        for (String url : LanAddresses.httpUrls(port())) {
+            clients.add(url);
+        }
         node.put("mode", preferences.mode().name());
         node.put("intervalMinutes", preferences.intervalMinutes());
         node.put("running", capture.running());
@@ -417,10 +436,25 @@ public final class AppServer {
     private ObjectNode extension() throws SQLException {
         ObjectNode node = JSON.createObjectNode();
         node.put("expectedVersion", BuildInfo.WEB_VERSION);
-        var beat = database.latestHeartbeat();
+        node.put("runner", "server");
+        node.put("state", "server");
+        node.put("label", "Server extension");
+        node.put("version", BuildInfo.WEB_VERSION);
+        node.put("detail", "The host computer's browser runs every search. A tablet, or a PC with no extension, uses this.");
+        ObjectNode serverNode = node.putObject("server");
+        serverNode.put("state", "ready");
+        serverNode.put("label", "Ready");
+        serverNode.put("version", BuildInfo.WEB_VERSION);
+        node.set("client", clientExtension(database.latestHeartbeat("client")));
+        return node;
+    }
+
+    private ObjectNode clientExtension(java.util.Optional<Map<String, Object>> beat) {
+        ObjectNode node = JSON.createObjectNode();
+        node.put("expectedVersion", BuildInfo.WEB_VERSION);
         if (beat.isEmpty()) {
             node.put("state", "not_seen");
-            node.put("label", "Not seen");
+            node.put("label", "Not installed");
             return node;
         }
         Map<String, Object> latest = beat.get();
@@ -451,6 +485,36 @@ public final class AppServer {
         node.put("pageTitle", String.valueOf(latest.get("pageTitle")));
         node.put("seenAt", Preferences.atEastern(at).toOffsetDateTime().toString());
         return node;
+    }
+
+    private void serveExtensionZip(HttpExchange exchange) throws IOException {
+        Path root = Path.of("extension");
+        if (!Files.isDirectory(root)) {
+            sendError(exchange, 404, "The extension folder is not next to the program.");
+            return;
+        }
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(buffer);
+             var files = Files.walk(root)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                Path relative = root.relativize(file);
+                if (relative.toString().contains("..")) {
+                    continue;
+                }
+                zip.putNextEntry(new ZipEntry("extension/" + relative.toString().replace('\\', '/')));
+                zip.write(Files.readAllBytes(file));
+                zip.closeEntry();
+            }
+        }
+        sendBytes(exchange, 200, "application/zip", "attachment; filename=\"GovermentVirginiajDMVobs-extension.zip\"", buffer.toByteArray());
+    }
+
+    private static String setting(String property, String env, String fallback) {
+        String value = System.getProperty(property);
+        if (value == null || value.isBlank()) {
+            value = System.getenv(env);
+        }
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private List<Board> boardsFrom(JsonNode json) {

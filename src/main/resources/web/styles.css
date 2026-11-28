@@ -65,10 +65,12 @@ aside {
 aside h1 { font-size: 1.7rem; line-height: 1.15; overflow-wrap: break-word; }
 .lede { margin: 0; color: #d9d3c8; font-size: 0.95rem; }
 .facts { margin: 8px 0 0; display: grid; gap: 10px; }
-.facts div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px; }
 .facts dt { color: #b7c0cc; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.facts dd { margin: 0; text-align: right; }
-#extension-status[data-state="connected"] { color: #b7e0c8; }
+.facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; max-width: 58%; }
+#extension-status[data-state="connected"],
+#extension-status[data-state="server"] { color: #b7e0c8; }
+#client-status[data-state="connected"] { color: #b7e0c8; }
 #extension-status[data-state="stale"],
 #extension-status[data-state="mismatch"],
 #extension-status[data-state="not_seen"] { color: #f0d7a4; }
@@ -140,11 +142,15 @@ main { padding: 28px 28px 48px; display: flex; flex-direction: column; gap: 18px
 .interval input, .actions input, .filters input, .filters select {
   border: 1px solid var(--line);
   background: white;
-  padding: 8px 10px;
+  padding: 10px 12px;
+  min-height: 44px;
   min-width: 0;
 }
 .filters input { flex: 1; }
-.primary, .ghost, .danger { padding: 9px 14px; }
+.primary, .ghost, .danger { padding: 12px 16px; min-height: 44px; }
+.mode, .board { min-height: 44px; }
+.addresses { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.addresses a, .addresses span { padding: 10px 12px; background: white; border: 1px solid var(--line); overflow-wrap: anywhere; }
 .primary { background: var(--brick); color: #fffaf6; border-color: var(--brick-deep); }
 .primary:disabled, .ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 .danger { background: transparent; color: var(--brick-deep); }
