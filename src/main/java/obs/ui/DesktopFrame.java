@@ -8,6 +8,7 @@ import obs.db.JobDatabase;
 import obs.log.LogBook;
 import obs.model.Board;
 import obs.model.RunMode;
+import obs.schedule.SchedulePlanner;
 import obs.time.OvernightWindow;
 
 import javax.swing.BorderFactory;
@@ -36,6 +37,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.net.URI;
 import java.time.ZonedDateTime;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -220,7 +222,8 @@ public final class DesktopFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "A run is already in progress.");
             return;
         }
-        boolean started = capture.start(preferences.mode(), preferences.boards(), maxPages, resume.isSelected());
+        boolean fromPageOne = preferences.mode() == RunMode.POLL || !resume.isSelected();
+        boolean started = capture.start(preferences.mode(), preferences.boards(), maxPages, !fromPageOne);
         if (!started) {
             JOptionPane.showMessageDialog(this, "Could not start. Pick at least one board.");
         }
@@ -266,8 +269,18 @@ public final class DesktopFrame extends JFrame {
             } else {
                 extension.setText("Extension " + beat.get().get("version") + " · " + beat.get().get("browser"));
             }
+            String poll = "";
+            if (preferences.mode() == RunMode.POLL) {
+                ZonedDateTime now = ZonedDateTime.now(OvernightWindow.ZONE);
+                ZonedDateTime morning = preferences.instant("poll.morningAt").map(Preferences::atEastern).orElse(null);
+                ZonedDateTime afternoon = preferences.instant("poll.afternoonAt").map(Preferences::atEastern).orElse(null);
+                poll = "  ·  " + SchedulePlanner.describePoll(now, SchedulePlanner.nextPoll(now, morning, afternoon));
+            }
+            Map<String, Object> changes = database.latestChangeSummary();
+            String compared = changes.get("detectedAt") == null ? ""
+                    : "  ·  last comparison " + changes.get("created") + " new, " + changes.get("updated") + " updated, " + changes.get("removed") + " removed";
             phase.setText(preferences.mode().label() + "  ·  " + capture.phase()
-                    + "  ·  " + database.countJobs() + " listings");
+                    + "  ·  " + database.countJobs() + " listings" + compared + poll);
             var page = database.search("", "", 80, 0);
             model.setRowCount(0);
             for (var job : page.jobs()) {

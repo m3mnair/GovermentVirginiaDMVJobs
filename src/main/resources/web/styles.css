@@ -119,7 +119,10 @@ main { padding: 28px 28px 48px; display: flex; flex-direction: column; gap: 18px
 }
 .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 12px; }
 .panel-head p { margin: 0; color: var(--muted); }
-.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.change-new { box-shadow: inset 3px 0 0 var(--olive); }
+.change-updated { box-shadow: inset 3px 0 0 var(--amber); }
+.change-removed { box-shadow: inset 3px 0 0 var(--brick); }
 .mode, .board, .primary, .ghost, .danger, .file {
   border: 1px solid var(--line);
   background: white;
@@ -190,7 +193,7 @@ dialog dd { margin: 0; }
   .app { grid-template-columns: 1fr; }
   aside { padding: 20px; }
   .unofficial { margin-top: 12px; }
-  .modes, .boards, .split { grid-template-columns: 1fr; }
+  .boards, .split { grid-template-columns: 1fr; }
   main { padding: 18px 14px 32px; }
   .top, .panel-head { flex-direction: column; align-items: start; }
   .top h2 { font-size: 1.6rem; }

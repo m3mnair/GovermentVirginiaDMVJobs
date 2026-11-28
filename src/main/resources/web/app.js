@@ -83,6 +83,7 @@ function renderStatus(status) {
   } else {
     setPhase(status.phase + " · " + status.jobCount + " listings saved.", kind);
   }
+  renderChanges(status);
 
   const boards = $("boards");
   const known = new Set([...boards.querySelectorAll(".board")].map((node) => node.dataset.id));
@@ -140,6 +141,52 @@ async function toggleBoard(button) {
   } catch (error) {
     setPhase(error.message, "error");
   }
+}
+
+function renderChanges(status) {
+  const summary = status.changeSummary || {};
+  const created = summary.created || 0;
+  const updated = summary.updated || 0;
+  const removed = summary.removed || 0;
+  const label = $("change-summary");
+  if (!summary.detectedAt) {
+    label.textContent = "No comparison yet.";
+  } else {
+    const slot = summary.slot ? summary.slot + ": " : "";
+    label.textContent = slot + created + " new, " + updated + " updated, " + removed + " removed";
+  }
+  const list = $("changes");
+  list.replaceChildren();
+  const changes = status.changes || [];
+  if (changes.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "When a run finishes, new listings, changed fields, and listings that left the board show up here.";
+    list.append(item);
+    return;
+  }
+  changes.forEach((change) => {
+    const item = document.createElement("li");
+    const kind = (change.type || "").toLowerCase();
+    item.className = kind === "new" ? "change-new" : kind === "updated" ? "change-updated" : kind === "removed" ? "change-removed" : "";
+    const time = document.createElement("time");
+    const kindLabel = kind === "checked" ? "NO CHANGES" : (change.type || "");
+    time.textContent = (change.slot || "") + "  " + kindLabel;
+    const text = document.createElement("div");
+    text.textContent = (change.boardName ? change.boardName + " · " : "") + (change.title || "Listing");
+    const detail = document.createElement("div");
+    detail.textContent = change.detail || "";
+    item.append(time, text, detail);
+    const href = safeUrl(change.url);
+    if (href) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = href;
+      item.append(link);
+    }
+    list.append(item);
+  });
 }
 
 function renderJobs() {

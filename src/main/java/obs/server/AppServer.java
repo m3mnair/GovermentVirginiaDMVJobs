@@ -183,8 +183,8 @@ public final class AppServer {
         if (maxPages < 0 || maxPages > PlaywrightCap()) {
             throw new IllegalArgumentException("Page limit has to be between 0 and " + PlaywrightCap() + ". 0 means until Next is gone.");
         }
-        boolean resume = json.path("resume").asBoolean(true);
         RunMode mode = preferences.mode();
+        boolean resume = mode == RunMode.POLL ? false : json.path("resume").asBoolean(true);
         if (!capture.start(mode, boards, maxPages, resume)) {
             sendError(exchange, 409, "A run is already in progress.");
             return;
@@ -381,9 +381,17 @@ public final class AppServer {
                 node.put("nextRun", OvernightWindow.nextOpen(now).toOffsetDateTime().toString());
                 node.put("nextRunNote", OvernightWindow.describe(now));
             }
+        } else if (preferences.mode() == RunMode.POLL) {
+            ZonedDateTime morning = preferences.instant("poll.morningAt").map(Preferences::atEastern).orElse(null);
+            ZonedDateTime afternoon = preferences.instant("poll.afternoonAt").map(Preferences::atEastern).orElse(null);
+            ZonedDateTime next = SchedulePlanner.nextPoll(now, morning, afternoon);
+            node.put("nextRun", next.toOffsetDateTime().toString());
+            node.put("nextRunNote", SchedulePlanner.describePoll(now, next));
         } else {
             node.put("nextRunNote", "Manual mode waits until you press Run.");
         }
+        node.set("changeSummary", JSON.valueToTree(database.latestChangeSummary()));
+        node.set("changes", JSON.valueToTree(database.recentChanges(20)));
         ArrayNode boards = node.putArray("boards");
         List<String> selected = preferences.boards().stream().map(Board::id).toList();
         for (Board board : Board.ALL) {

@@ -52,6 +52,17 @@ public final class RunScheduler {
                 capture.start(RunMode.OVERNIGHT, preferences.boards(), 0, true);
                 return;
             }
+            if (mode == RunMode.POLL) {
+                ZonedDateTime morning = preferences.instant("poll.morningAt").map(Preferences::atEastern).orElse(null);
+                ZonedDateTime afternoon = preferences.instant("poll.afternoonAt").map(Preferences::atEastern).orElse(null);
+                String slot = SchedulePlanner.pollSlot(now, morning, afternoon, active);
+                if (slot != null && capture.start(RunMode.POLL, preferences.boards(), 0, false, slot)) {
+                    logs.info("Polling " + slot + " Eastern. Comparing listings already saved.");
+                    String key = SchedulePlanner.MORNING_SLOT.equals(slot) ? "poll.morningAt" : "poll.afternoonAt";
+                    preferences.instant(key, Instant.now());
+                }
+                return;
+            }
             if (mode == RunMode.AUTOMATIC) {
                 Instant notBeforeInstant = preferences.instant("schedule.notBefore").orElse(null);
                 ZonedDateTime notBefore = notBeforeInstant == null ? null : Preferences.atEastern(notBeforeInstant);

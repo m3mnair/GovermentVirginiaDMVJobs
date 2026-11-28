@@ -108,7 +108,8 @@ public final class PlaywrightBoardRunner implements BoardRunner {
     }
 
     @Override
-    public void capture(Board board, RunContext ctx) throws Exception {
+    public CaptureOutcome capture(Board board, RunContext ctx) throws Exception {
+        List<JobPosting> seen = new ArrayList<>();
         String url = board.startUrl();
         int pageNumber = 1;
         if (ctx.resume()) {
@@ -117,7 +118,7 @@ public final class PlaywrightBoardRunner implements BoardRunner {
                 Instant updated = Instant.parse(checkpoint.get().updatedAt());
                 if (updated.isAfter(Instant.now().minus(Duration.ofHours(12)))) {
                     logs.info(board.name() + " was captured in the last 12 hours. Resume left it as-is.");
-                    return;
+                    return CaptureOutcome.skipped();
                 }
             }
             if (checkpoint.isPresent() && !checkpoint.get().completed()
@@ -143,20 +144,21 @@ public final class PlaywrightBoardRunner implements BoardRunner {
         while (true) {
             if (ctx.shouldStop()) {
                 logs.warn(stopMessage(board, pageNumber, ctx));
-                return;
+                return CaptureOutcome.partial(seen);
             }
             database.saveCheckpoint(board.id(), page.url(), pageNumber, false);
             ctx.phase(board.name() + " · page " + pageNumber);
             PageReading reading = readPage(board, pageNumber, ctx);
             if (reading.maintenance()) {
                 logs.warn("MAINTENANCE " + board.name() + " " + page.url() + " — " + reading.snippet());
-                return;
+                return CaptureOutcome.partial(seen);
             }
             if (reading.jobs().isEmpty() && !reading.recognized()) {
                 logs.warn(board.name() + " page changed or showed no listings. Title: " + page.title()
                         + ". " + reading.snippet());
-                return;
+                return CaptureOutcome.partial(seen);
             }
+            seen.addAll(reading.jobs());
             int saved = database.upsertAll(reading.jobs());
             logs.info(board.name() + " page " + pageNumber + ": saved " + saved + " listings.");
             captured++;
@@ -164,7 +166,7 @@ public final class PlaywrightBoardRunner implements BoardRunner {
             if (!signature.isEmpty() && signature.equals(previousSignature)) {
                 logs.warn(board.name() + " repeated the same listings. Stopping so it does not loop.");
                 database.saveCheckpoint(board.id(), page.url(), pageNumber, true);
-                return;
+                return CaptureOutcome.partial(seen);
             }
             previousSignature = signature;
             boolean limitReached = ctx.maxPages() > 0 && captured >= ctx.maxPages();
@@ -172,27 +174,29 @@ public final class PlaywrightBoardRunner implements BoardRunner {
             if (!reading.nextClickable() || limitReached || safety) {
                 if (limitReached) {
                     logs.info(board.name() + " stopped at the page limit (" + ctx.maxPages() + ").");
-                } else if (safety) {
-                    logs.warn(board.name() + " stopped at the safety cap of " + SAFETY_PAGE_CAP + " pages.");
-                } else {
-                    logs.info(board.name() + " finished. Next is no longer available.");
-                    database.saveCheckpoint(board.id(), page.url(), pageNumber, true);
+                    return CaptureOutcome.partial(seen);
                 }
-                return;
+                if (safety) {
+                    logs.warn(board.name() + " stopped at the safety cap of " + SAFETY_PAGE_CAP + " pages.");
+                    return CaptureOutcome.partial(seen);
+                }
+                logs.info(board.name() + " finished. Next is no longer available.");
+                database.saveCheckpoint(board.id(), page.url(), pageNumber, true);
+                return CaptureOutcome.finished(seen);
             }
             if (!pause(ctx)) {
                 logs.warn(stopMessage(board, pageNumber, ctx));
-                return;
+                return CaptureOutcome.partial(seen);
             }
             String beforeUrl = page.url();
             String beforeSnippet = snippet();
             if (!advance(reading.nextHref())) {
                 logs.warn(board.name() + " could not open the next page. Stopping.");
-                return;
+                return CaptureOutcome.partial(seen);
             }
             if (page.url().equals(beforeUrl) && snippet().equals(beforeSnippet)) {
                 logs.warn(board.name() + " stayed on the same page after Next. Stopping.");
-                return;
+                return CaptureOutcome.partial(seen);
             }
             pageNumber++;
         }

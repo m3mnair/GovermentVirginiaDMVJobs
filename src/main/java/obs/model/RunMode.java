@@ -3,7 +3,8 @@ package obs.model;
 public enum RunMode {
     MANUAL,
     AUTOMATIC,
-    OVERNIGHT;
+    OVERNIGHT,
+    POLL;
 
     public static RunMode parse(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -17,6 +18,7 @@ public enum RunMode {
             case MANUAL -> "Manual";
             case AUTOMATIC -> "Automatic";
             case OVERNIGHT -> "Overnight";
+            case POLL -> "Polling";
         };
     }
 }

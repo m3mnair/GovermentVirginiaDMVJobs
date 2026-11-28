@@ -22,6 +22,7 @@ Virginia Jobs: the observer clears the search box and clicks **Search**. Every b
 - **Manual** waits until you press Run.
 - **Automatic** arms itself, waits about 45 seconds, then repeats on the interval you set (default 12 hours, minimum 60 minutes).
 - **Overnight** starts at **4:00 AM Eastern** and stops by **7:00 AM Eastern**. Listings already saved stay in the grid. The next morning continues from the last page when Resume is checked.
+- **Polling** refetches the selected boards at **11:59 AM Eastern** and **3:00 PM Eastern**. Each finished board is compared with the listings already saved. The Changes list shows new listings, fields that changed, and listings that are no longer on the board. A partial run, such as a page limit or Stop, records new and updated rows and leaves listings that were not visited in the grid.
 
 Leave the page limit empty to follow Next until it disappears. A number captures only that many pages, which is the right way to try a board.
 

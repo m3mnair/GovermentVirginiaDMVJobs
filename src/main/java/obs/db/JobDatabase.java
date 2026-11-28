@@ -1,5 +1,6 @@
 package obs.db;
 
+import obs.capture.JobDiff;
 import obs.model.JobPosting;
 
 import java.nio.file.Path;
@@ -88,6 +89,20 @@ public final class JobDatabase implements AutoCloseable {
                       browser TEXT,
                       page_url TEXT,
                       page_title TEXT
+                    )
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS job_changes (
+                      id INTEGER PRIMARY KEY,
+                      detected_at TEXT NOT NULL,
+                      slot TEXT NOT NULL,
+                      board_id TEXT NOT NULL,
+                      board_name TEXT NOT NULL,
+                      dedupe_key TEXT NOT NULL,
+                      change_type TEXT NOT NULL,
+                      title TEXT,
+                      url TEXT,
+                      detail TEXT
                     )
                     """);
             statement.execute("""
@@ -237,6 +252,118 @@ public final class JobDatabase implements AutoCloseable {
         try (Statement statement = connection.createStatement()) {
             return statement.executeUpdate("DELETE FROM jobs");
         }
+    }
+
+    public synchronized List<JobPosting> jobsForBoard(String boardId) throws SQLException {
+        List<JobPosting> jobs = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM jobs WHERE board_id = ?")) {
+            statement.setString(1, boardId);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    jobs.add(toPosting(rows));
+                }
+            }
+        }
+        return jobs;
+    }
+
+    public synchronized void insertChanges(String detectedAt, String slot, List<JobDiff.Change> changes) throws SQLException {
+        if (changes.isEmpty()) {
+            return;
+        }
+        try (PreparedStatement statement = connection.prepareStatement("""
+                INSERT INTO job_changes(detected_at, slot, board_id, board_name, dedupe_key, change_type, title, url, detail)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """)) {
+            for (JobDiff.Change change : changes) {
+                statement.setString(1, detectedAt);
+                statement.setString(2, slot);
+                statement.setString(3, change.boardId());
+                statement.setString(4, change.boardName());
+                statement.setString(5, change.dedupeKey());
+                statement.setString(6, change.type());
+                statement.setString(7, change.title());
+                statement.setString(8, change.url());
+                statement.setString(9, change.detail());
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("""
+                    DELETE FROM job_changes
+                    WHERE id NOT IN (SELECT id FROM job_changes ORDER BY id DESC LIMIT 1000)
+                    """);
+        }
+    }
+
+    public synchronized int deleteKeys(String boardId, List<String> keys) throws SQLException {
+        if (keys.isEmpty()) {
+            return 0;
+        }
+        int removed = 0;
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM jobs WHERE board_id = ? AND dedupe_key = ?")) {
+            for (String key : keys) {
+                statement.setString(1, boardId);
+                statement.setString(2, key);
+                removed += statement.executeUpdate();
+            }
+        }
+        return removed;
+    }
+
+    public synchronized List<Map<String, Object>> recentChanges(int limit) throws SQLException {
+        List<Map<String, Object>> changes = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement("""
+                SELECT detected_at, slot, board_id, board_name, change_type, title, url, detail
+                FROM job_changes ORDER BY id DESC LIMIT ?
+                """)) {
+            statement.setInt(1, Math.min(Math.max(limit, 1), 200));
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    Map<String, Object> change = new LinkedHashMap<>();
+                    change.put("detectedAt", rows.getString("detected_at"));
+                    change.put("slot", rows.getString("slot"));
+                    change.put("boardId", rows.getString("board_id"));
+                    change.put("boardName", rows.getString("board_name"));
+                    change.put("type", rows.getString("change_type"));
+                    change.put("title", rows.getString("title"));
+                    change.put("url", rows.getString("url"));
+                    change.put("detail", rows.getString("detail"));
+                    changes.add(change);
+                }
+            }
+        }
+        return changes;
+    }
+
+    public synchronized Map<String, Object> latestChangeSummary() throws SQLException {
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("created", 0);
+        summary.put("updated", 0);
+        summary.put("removed", 0);
+        try (Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("""
+                     SELECT slot, detected_at, change_type, COUNT(*) AS n
+                     FROM job_changes
+                     WHERE detected_at = (SELECT detected_at FROM job_changes ORDER BY id DESC LIMIT 1)
+                     GROUP BY slot, detected_at, change_type
+                     """)) {
+            while (rows.next()) {
+                summary.put("slot", rows.getString("slot"));
+                summary.put("detectedAt", rows.getString("detected_at"));
+                String type = rows.getString("change_type");
+                int count = rows.getInt("n");
+                if ("NEW".equals(type)) {
+                    summary.put("created", count);
+                } else if ("UPDATED".equals(type)) {
+                    summary.put("updated", count);
+                } else if ("REMOVED".equals(type)) {
+                    summary.put("removed", count);
+                }
+            }
+        }
+        return summary;
     }
 
     public synchronized void setSetting(String key, String value) throws SQLException {

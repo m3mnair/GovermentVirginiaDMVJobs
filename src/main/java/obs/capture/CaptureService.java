@@ -3,12 +3,14 @@ package obs.capture;
 import obs.db.JobDatabase;
 import obs.log.LogBook;
 import obs.model.Board;
+import obs.model.JobPosting;
 import obs.model.RunMode;
 import obs.time.OvernightWindow;
 
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,10 +47,14 @@ public final class CaptureService {
     private volatile String contextPhase = "Idle";
 
     public boolean start(RunMode mode, List<Board> boards, int maxPages, boolean resume) {
+        return start(mode, boards, maxPages, resume, mode.label());
+    }
+
+    public boolean start(RunMode mode, List<Board> boards, int maxPages, boolean resume, String slot) {
         if (boards.isEmpty()) {
             return false;
         }
-        RunContext context = new RunContext(mode, maxPages, resume, pageDelay, text -> contextPhase = text);
+        RunContext context = new RunContext(mode, maxPages, resume, pageDelay, text -> contextPhase = text, slot);
         if (!active.compareAndSet(null, context)) {
             return false;
         }
@@ -83,7 +89,26 @@ public final class CaptureService {
                         break;
                     }
                     try {
-                        runner.capture(board, context);
+                        List<JobPosting> before = database.jobsForBoard(board.id());
+                        CaptureOutcome captured = runner.capture(board, context);
+                        if (captured.ran()) {
+                            List<JobDiff.Change> changes = JobDiff.compare(before, captured.jobs(), captured.complete());
+                            List<JobDiff.Change> stored = changes.isEmpty()
+                                    ? List.of(new JobDiff.Change(board.id(), board.name(), "CHECKED", "", board.name(), "",
+                                    "No changes against the saved listings"))
+                                    : changes;
+                            database.insertChanges(Instant.now().toString(), context.slot(), stored);
+                            if (captured.complete()) {
+                                List<String> removed = new ArrayList<>();
+                                for (JobDiff.Change change : changes) {
+                                    if ("REMOVED".equals(change.type())) {
+                                        removed.add(change.dedupeKey());
+                                    }
+                                }
+                                database.deleteKeys(board.id(), removed);
+                            }
+                            logs.info(board.name() + " " + context.slot() + ": " + JobDiff.summary(changes) + ".");
+                        }
                     } catch (Exception ex) {
                         outcome = "ERROR";
                         logs.error(board.name() + " failed: " + message(ex));

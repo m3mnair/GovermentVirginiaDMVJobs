@@ -15,13 +15,23 @@ public final class RunContext {
     private final boolean resume;
     private final Duration pageDelay;
     private final Consumer<String> phase;
+    private final String slot;
 
     public RunContext(RunMode mode, int maxPages, boolean resume, Duration pageDelay, Consumer<String> phase) {
+        this(mode, maxPages, resume, pageDelay, phase, mode.label());
+    }
+
+    public RunContext(RunMode mode, int maxPages, boolean resume, Duration pageDelay, Consumer<String> phase, String slot) {
         this.mode = mode;
         this.maxPages = maxPages;
         this.resume = resume;
         this.pageDelay = pageDelay;
         this.phase = phase == null ? text -> { } : phase;
+        this.slot = slot == null || slot.isBlank() ? mode.label() : slot;
+    }
+
+    public String slot() {
+        return slot;
     }
 
     public RunMode mode() {

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import obs.Preferences;
 import obs.capture.BoardRunner;
+import obs.capture.CaptureOutcome;
 import obs.capture.CaptureService;
 import obs.capture.RunContext;
 import obs.db.JobDatabase;
@@ -45,13 +46,15 @@ class AppServerTest {
         Preferences preferences = new Preferences(database);
         capture = new CaptureService(database, logs, () -> new BoardRunner() {
             @Override
-            public void capture(Board board, RunContext context) throws Exception {
+            public CaptureOutcome capture(Board board, RunContext context) throws Exception {
                 context.phase("Saving " + board.name());
-                database.upsertAll(List.of(new JobPosting(
+                JobPosting job = new JobPosting(
                         board.id(), board.name(), "Records Clerk",
                         "https://www.jobs.virginia.gov/jobs/records-clerk",
                         "Admin", "Full-Time (Salaried)", "Richmond", "Dec 11 2026",
-                        "Courts", "$40,000", "$40,000", "", "", "", "", "", "", 1)));
+                        "Courts", "$40,000", "$40,000", "", "", "", "", "", "", 1);
+                database.upsertAll(List.of(job));
+                return CaptureOutcome.finished(List.of(job));
             }
 
             @Override

@@ -66,6 +66,10 @@
             <strong>Overnight</strong>
             <span>Starts at 4:00 AM Eastern and stops by 7:00 AM.</span>
           </button>
+          <button type="button" class="mode" data-mode="POLL" aria-pressed="false">
+            <strong>Polling</strong>
+            <span>Compares saved listings at 11:59 AM and 3:00 PM Eastern.</span>
+          </button>
         </div>
         <label class="interval">Automatic interval
           <input id="interval" type="number" min="60" max="10080" step="60" value="720">
@@ -87,6 +91,15 @@
           <label class="check"><input id="resume" type="checkbox" checked> Resume from the last page</label>
         </div>
         <p class="hint" id="hint">Leave the page limit empty to follow Next until it is no longer clickable. Virginia Jobs clicks Search with an empty box first. Pages wait 5 seconds apart.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="changes-heading">
+        <div class="panel-head">
+          <h3 id="changes-heading">Changes</h3>
+          <p id="change-summary">No comparison yet.</p>
+        </div>
+        <p class="hint">A poll, or any run that finishes a board, checks the new pages against the listings already saved.</p>
+        <ol id="changes" class="log"></ol>
       </section>
 
       <section class="panel grid-panel" aria-labelledby="grid-heading">
