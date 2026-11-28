@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GovermentVirginiajDMVobs</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <p class="family">GovermentVirginiajobs</p>
+      <div class="mark" aria-hidden="true">GV</div>
+      <h1>Goverment<wbr>VirginiajDMVobs</h1>
+      <p class="lede">A local observer for six public job boards. It reads one page, saves the grid, then follows Next until that control is gone.</p>
+      <dl class="facts">
+        <div>
+          <dt>Web version</dt>
+          <dd id="web-version">1.0.0</dd>
+        </div>
+        <div>
+          <dt>Extension</dt>
+          <dd id="extension-status">Checking…</dd>
+        </div>
+        <div>
+          <dt>Server</dt>
+          <dd id="server-port">Port 8743</dd>
+        </div>
+        <div>
+          <dt>Eastern time</dt>
+          <dd id="clock">—</dd>
+        </div>
+      </dl>
+      <div class="strip" id="strip" title="Overnight window, 4:00 AM to 7:00 AM Eastern">
+        <span class="band"></span>
+        <span class="now" id="now-mark"></span>
+      </div>
+      <p class="window-note" id="window-note">Overnight runs from 4:00 AM to 7:00 AM Eastern.</p>
+      <p class="unofficial">Independent observer. Not affiliated with the Commonwealth of Virginia, NEOGOV, or the District of Columbia.</p>
+    </aside>
+    <main>
+      <header class="top">
+        <div>
+          <p class="kicker">Listings desk</p>
+          <h2>Capture the page, then the next one.</h2>
+        </div>
+        <p class="phase" id="phase" aria-live="polite">Loading the desk…</p>
+      </header>
+
+      <section class="panel" aria-labelledby="mode-heading">
+        <div class="panel-head">
+          <h3 id="mode-heading">How it runs</h3>
+          <p id="next-run"></p>
+        </div>
+        <div class="modes" role="radiogroup" aria-label="Run mode">
+          <button type="button" class="mode" data-mode="MANUAL" aria-pressed="false">
+            <strong>Manual</strong>
+            <span>One pass when you press Run.</span>
+          </button>
+          <button type="button" class="mode" data-mode="AUTOMATIC" aria-pressed="false">
+            <strong>Automatic</strong>
+            <span>Repeats on an interval after a short arming pause.</span>
+          </button>
+          <button type="button" class="mode" data-mode="OVERNIGHT" aria-pressed="false">
+            <strong>Overnight</strong>
+            <span>Starts at 4:00 AM Eastern and stops by 7:00 AM.</span>
+          </button>
+        </div>
+        <label class="interval">Automatic interval
+          <input id="interval" type="number" min="60" max="10080" step="60" value="720">
+          <span>minutes</span>
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="boards-heading">
+        <div class="panel-head">
+          <h3 id="boards-heading">Boards</h3>
+        </div>
+        <div class="boards" id="boards"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="run">Run</button>
+          <button type="button" class="ghost" id="stop" disabled>Stop</button>
+          <label>Page limit
+            <input id="limit" inputmode="numeric" placeholder="Until Next disappears">
+          </label>
+          <label class="check"><input id="resume" type="checkbox" checked> Resume from the last page</label>
+        </div>
+        <p class="hint" id="hint">Leave the page limit empty to follow Next until it is no longer clickable. Virginia Jobs clicks Search with an empty box first. Pages wait 5 seconds apart.</p>
+      </section>
+
+      <section class="panel grid-panel" aria-labelledby="grid-heading">
+        <div class="panel-head">
+          <h3 id="grid-heading">Grid</h3>
+          <p id="count">No listings yet</p>
+        </div>
+        <div class="filters">
+          <input id="query" type="search" placeholder="Filter title, agency, location, or URL">
+          <select id="board-filter" aria-label="Filter by board">
+            <option value="">All boards</option>
+          </select>
+          <a class="text-link" href="/api/jobs.csv">Download CSV</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr">Saved job listings</caption>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>URL</th>
+                <th>Employment</th>
+                <th>Location</th>
+                <th>Closing</th>
+                <th>Agency</th>
+                <th>Hiring range</th>
+                <th>Board</th>
+                <th>Page</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button type="button" id="prev" class="ghost">Previous</button>
+          <span id="page-label"></span>
+          <button type="button" id="next" class="ghost">Next</button>
+        </div>
+      </section>
+
+      <div class="split">
+        <section class="panel" aria-labelledby="log-heading">
+          <div class="panel-head">
+            <h3 id="log-heading">Maintenance log</h3>
+            <a class="text-link" href="/api/logs/download">Download log</a>
+          </div>
+          <p class="hint">Maintenance pages and layout changes are written here. The download is a text file.</p>
+          <ol id="log" class="log"></ol>
+        </section>
+        <section class="panel" aria-labelledby="db-heading">
+          <div class="panel-head">
+            <h3 id="db-heading">Database</h3>
+          </div>
+          <p class="hint">Upload replaces the listings with a SQLite file. Import merges a CSV or JSON file. Delete clears listings and keeps the log.</p>
+          <div class="db-actions">
+            <label class="file">Upload database
+              <input id="upload-db" type="file" accept=".db,.sqlite,application/octet-stream">
+            </label>
+            <label class="file">Import CSV or JSON
+              <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json">
+            </label>
+            <a class="text-link" href="/api/database/download">Download database</a>
+            <button type="button" class="danger" id="delete">Delete listings</button>
+          </div>
+          <div class="extension-help">
+            <h3>Chromium extension</h3>
+            <p>Load the unpacked folder <code>extension</code> in Chrome. Its name is GovermentVirginiajDMVobs. The popup reports web version <span id="ext-version">1.0.0</span> and whether this server is reachable.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="detail">
+    <form method="dialog">
+      <header>
+        <h3 id="detail-title">Listing</h3>
+        <button value="close" class="ghost">Close</button>
+      </header>
+      <dl id="detail-body"></dl>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
