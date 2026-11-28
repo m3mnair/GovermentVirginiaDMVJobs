@@ -4,7 +4,7 @@ const message = {
   pageUrl: location.href,
   pageTitle: document.title
 };
-if (marker && marker.content === "GovermentVirginiajDMVobs") {
+if (marker && marker.content === "GovermentVirginiaDMVJobs") {
   message.server = location.origin;
 }
 chrome.runtime.sendMessage(message);

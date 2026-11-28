@@ -116,6 +116,10 @@ public final class JobDatabase implements AutoCloseable {
                     )
                     """);
             ensureHeartbeatSource(statement);
+            statement.executeUpdate("""
+                    UPDATE jobs SET board_name = 'GovermentVirginiaDMVJobs'
+                    WHERE board_name IN ('GovermentVirginiajobs', 'GovermentVirginiajDMVobs')
+                    """);
         }
     }
 

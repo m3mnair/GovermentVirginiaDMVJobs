@@ -5,7 +5,7 @@ import java.util.List;
 public record Board(String id, String name, String startUrl, BoardKind kind) {
     public static final Board VIRGINIA = new Board(
             "virginia",
-            "GovermentVirginiajobs",
+            "GovermentVirginiaDMVJobs",
             "https://www.jobs.virginia.gov/jobs/search",
             BoardKind.VIRGINIA);
     public static final Board GOVERNMENT = new Board(

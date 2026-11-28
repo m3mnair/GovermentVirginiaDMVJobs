@@ -11,6 +11,7 @@ import obs.ui.DesktopFrame;
 
 import javax.swing.SwingUtilities;
 import java.awt.GraphicsEnvironment;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 
@@ -20,7 +21,8 @@ public final class Main {
 
     public static void main(String[] args) throws Exception {
         int port = Integer.parseInt(setting("obs.port", "OBS_PORT", Integer.toString(BuildInfo.PORT)));
-        Path databaseFile = Path.of(setting("obs.db", "OBS_DB", "data/govermentvirginiajdmvobs.db"));
+        Path databaseFile = Path.of(setting("obs.db", "OBS_DB", "data/govermentvirginiadmvjobs.db"));
+        movePreviousDatabase(databaseFile);
         Duration delay = Duration.ofSeconds(Long.parseLong(setting("obs.delaySeconds", "OBS_DELAY_SECONDS", "5")));
         boolean noGui = Boolean.parseBoolean(setting("obs.nogui", "OBS_NOGUI", "false"));
 
@@ -62,6 +64,15 @@ public final class Main {
         } else {
             Thread.currentThread().join();
         }
+    }
+
+    private static void movePreviousDatabase(Path databaseFile) throws Exception {
+        Path previous = databaseFile.resolveSibling("govermentvirginiajdmvobs.db");
+        if (Files.exists(databaseFile) || !Files.exists(previous)) {
+            return;
+        }
+        Files.createDirectories(databaseFile.getParent());
+        Files.move(previous, databaseFile);
     }
 
     private static String setting(String property, String env, String fallback) {

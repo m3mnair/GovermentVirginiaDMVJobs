@@ -248,16 +248,16 @@ public final class PlaywrightBoardRunner implements BoardRunner {
             page.locator("#search_control_query_2_0").fill("");
         }
         if (page.locator("#search_control_button_2_0").count() == 0) {
-            logs.info("GovermentVirginiajobs had no Search button. Reading the listings already on the page.");
+            logs.info("GovermentVirginiaDMVJobs had no Search button. Reading the listings already on the page.");
             return;
         }
-        logs.info("GovermentVirginiajobs: clicking Search with an empty box.");
+        logs.info("GovermentVirginiaDMVJobs: clicking Search with an empty box.");
         page.locator("#search_control_button_2_0").first().click();
         page.waitForTimeout(800);
         try {
             page.waitForSelector("table tbody tr", new Page.WaitForSelectorOptions().setTimeout(15_000));
         } catch (PlaywrightException ignored) {
-            logs.warn("GovermentVirginiajobs did not show a results table after Search.");
+            logs.warn("GovermentVirginiaDMVJobs did not show a results table after Search.");
         }
     }
 

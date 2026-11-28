@@ -114,7 +114,7 @@ public final class AppServer {
             }
             if ("GET".equals(method) && path.equals("/api/jobs.csv")) {
                 sendBytes(exchange, 200, "text/csv; charset=utf-8",
-                        "attachment; filename=\"GovermentVirginiajDMVobs-jobs.csv\"",
+                        "attachment; filename=\"GovermentVirginiaDMVJobs-jobs.csv\"",
                         CsvFiles.toCsv(database.allJobs()).getBytes(StandardCharsets.UTF_8));
                 return;
             }
@@ -124,7 +124,7 @@ public final class AppServer {
             }
             if ("GET".equals(method) && path.equals("/api/logs/download")) {
                 sendBytes(exchange, 200, "text/plain; charset=utf-8",
-                        "attachment; filename=\"GovermentVirginiajDMVobs-log.txt\"",
+                        "attachment; filename=\"GovermentVirginiaDMVJobs-log.txt\"",
                         logs.downloadText().getBytes(StandardCharsets.UTF_8));
                 return;
             }
@@ -134,7 +134,7 @@ public final class AppServer {
             }
             if ("GET".equals(method) && path.equals("/api/database/download")) {
                 sendBytes(exchange, 200, "application/octet-stream",
-                        "attachment; filename=\"GovermentVirginiajDMVobs.db\"",
+                        "attachment; filename=\"GovermentVirginiaDMVJobs.db\"",
                         exportDatabase());
                 return;
             }
@@ -506,7 +506,7 @@ public final class AppServer {
                 zip.closeEntry();
             }
         }
-        sendBytes(exchange, 200, "application/zip", "attachment; filename=\"GovermentVirginiajDMVobs-extension.zip\"", buffer.toByteArray());
+        sendBytes(exchange, 200, "application/zip", "attachment; filename=\"GovermentVirginiaDMVJobs-extension.zip\"", buffer.toByteArray());
     }
 
     private static String setting(String property, String env, String fallback) {

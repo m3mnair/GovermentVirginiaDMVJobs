@@ -29,7 +29,7 @@ class JobDatabaseTest {
     }
 
     private static JobPosting sample(String title) {
-        return new JobPosting("virginia", "GovermentVirginiajobs", title,
+        return new JobPosting("virginia", "GovermentVirginiaDMVJobs", title,
                 "https://www.jobs.virginia.gov/jobs/clerk", "", "Full-Time", "Richmond", "Dec 1",
                 "Courts", "$1", "$1", "", "", "", "", "", "", 1);
     }

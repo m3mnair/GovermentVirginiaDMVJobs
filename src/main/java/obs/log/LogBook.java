@@ -12,7 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class LogBook {
-    private static final Logger LOGGER = Logger.getLogger("GovermentVirginiajDMVobs");
+    private static final Logger LOGGER = Logger.getLogger("GovermentVirginiaDMVJobs");
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z");
     private final JobDatabase database;
 
@@ -35,7 +35,7 @@ public final class LogBook {
     public String downloadText() {
         try {
             StringBuilder builder = new StringBuilder();
-            builder.append("GovermentVirginiajDMVobs log").append('\n');
+            builder.append("GovermentVirginiaDMVJobs log").append('\n');
             for (Map<String, Object> line : database.allLogs()) {
                 builder.append(line.get("at"))
                         .append("  ")

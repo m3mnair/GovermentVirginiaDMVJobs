@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "GovermentVirginiajDMVobs",
+  "name": "GovermentVirginiaDMVJobs",
   "version": "1.0.0",
   "description": "Optional Chrome companion. The server extension runs the searches when this is not installed.",
   "permissions": ["storage", "alarms"],
@@ -16,7 +16,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "GovermentVirginiajDMVobs",
+    "default_title": "GovermentVirginiaDMVJobs",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -1,6 +1,6 @@
-# GovermentVirginiajDMVobs
+# GovermentVirginiaDMVJobs
 
-GovermentVirginiajDMVobs is a local observer for public government job boards. It opens Chromium through Playwright, reads one page at a time, and stores the listings in a grid and a SQLite database. A small web console listens on port **8743**. The desktop window shows the same desk.
+GovermentVirginiaDMVJobs is a local observer for public government job boards. It opens Chromium through Playwright, reads one page at a time, and stores the listings in a grid and a SQLite database. A small web console listens on port **8743**. The desktop window shows the same desk.
 
 It is an independent tool. It is not affiliated with the Commonwealth of Virginia, NEOGOV, or the District of Columbia.
 
@@ -8,7 +8,7 @@ It is an independent tool. It is not affiliated with the Commonwealth of Virgini
 
 | Name | Where it starts |
 | --- | --- |
-| GovermentVirginiajobs | https://www.jobs.virginia.gov/jobs/search |
+| GovermentVirginiaDMVJobs | https://www.jobs.virginia.gov/jobs/search |
 | Goverment jobs | https://www.governmentjobs.com/jobs?keyword=&location= |
 | Montgomery County Government | https://www.governmentjobs.com/careers/montgomerycountymd |
 | Loudoun County | https://www.governmentjobs.com/careers/loudoun |
@@ -38,14 +38,14 @@ Or:
 
 ```sh
 mvn -q -DskipTests package
-java -jar target/govermentvirginiajdmvobs.jar
+java -jar target/govermentvirginiadmvjobs.jar
 ```
 
 On the computer that runs the program, open http://127.0.0.1:8743 . The same desk is available to a PC or a tablet on the local network. The startup log prints those addresses, and the Clients panel lists them. The desktop window opens unless you pass `-Dobs.nogui=true`.
 
 Searches always run in the browser on the host computer. That is the server extension. A tablet cannot install a Chrome extension, and it does not need one.
 
-The database file is `data/govermentvirginiajdmvobs.db`.
+The database file is `data/govermentvirginiadmvjobs.db`.
 
 ## Web version and the extension
 
@@ -57,7 +57,7 @@ The client extension is optional, and only on a PC with Chrome:
 2. Open `chrome://extensions`.
 3. Turn on Developer mode.
 4. Choose **Load unpacked** and select that folder.
-5. The extension name is **GovermentVirginiajDMVobs**. Open the desk in that Chrome so it learns the server address. Its popup shows the web version.
+5. The extension name is **GovermentVirginiaDMVJobs**. Open the desk in that Chrome so it learns the server address. Its popup shows the web version.
 
 If that Chrome extension is not installed, the server extension still runs the searches.
 
@@ -66,7 +66,7 @@ If that Chrome extension is not installed, the server extension still runs the s
 - **Upload database** replaces listings with a SQLite file that has a `jobs` table.
 - **Import** merges a CSV or JSON file into the current listings.
 - **Delete listings** removes saved jobs and keeps the log. The web console asks you to confirm.
-- **Download log** saves `GovermentVirginiajDMVobs-log.txt`, including maintenance pages and layout changes.
+- **Download log** saves `GovermentVirginiaDMVJobs-log.txt`, including maintenance pages and layout changes.
 - **Download database** and **Download CSV** copy what is in the grid.
 
 ## Useful switches
@@ -74,7 +74,7 @@ If that Chrome extension is not installed, the server extension still runs the s
 | Switch | Meaning |
 | --- | --- |
 | `-Dobs.port=8743` | Server port |
-| `-Dobs.db=data/govermentvirginiajdmvobs.db` | SQLite file |
+| `-Dobs.db=data/govermentvirginiadmvjobs.db` | SQLite file |
 | `-Dobs.delaySeconds=5` | Pause between pages |
 | `-Dobs.nogui=true` | Web console only |
 | `-Dobs.bind=0.0.0.0` | Address the desk listens on. `127.0.0.1` keeps it on this computer only. |

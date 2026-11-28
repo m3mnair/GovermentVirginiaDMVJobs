@@ -43,7 +43,7 @@ class PlaywrightPagingTest {
         try (JobDatabase database = new JobDatabase(temp.resolve("jobs.db"))) {
             LogBook logs = new LogBook(database);
             String start = "http://127.0.0.1:" + site.getAddress().getPort() + "/jobs/search";
-            Board board = new Board("virginia", "GovermentVirginiajobs", start, BoardKind.VIRGINIA);
+            Board board = new Board("virginia", "GovermentVirginiaDMVJobs", start, BoardKind.VIRGINIA);
             try (PlaywrightBoardRunner runner = new PlaywrightBoardRunner(database, logs, temp.resolve("profile"))) {
                 runner.open();
                 runner.capture(board, new RunContext(RunMode.MANUAL, 5, false, Duration.ZERO, text -> { }));

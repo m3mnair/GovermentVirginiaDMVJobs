@@ -79,12 +79,12 @@ class AppServerTest {
     void statusShowsWebVersionAndPort() throws Exception {
         JsonNode status = get("/api/status");
         assertEquals("1.0.0", status.get("webVersion").asText());
-        assertEquals("GovermentVirginiajDMVobs", status.get("name").asText());
+        assertEquals("GovermentVirginiaDMVJobs", status.get("name").asText());
         assertEquals(server.port(), status.get("port").asInt());
         assertEquals("server", status.get("extension").get("runner").asText());
         assertEquals("not_seen", status.get("extension").get("client").get("state").asText());
         assertTrue(status.get("localUrl").asText().contains("127.0.0.1"));
-        assertTrue(getText("/").contains("GovermentVirginiajDMVobs"));
+        assertTrue(getText("/").contains("GovermentVirginiaDMVJobs"));
     }
 
     @Test

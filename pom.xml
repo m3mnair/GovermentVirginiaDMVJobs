@@ -5,9 +5,9 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>obs</groupId>
-  <artifactId>govermentvirginiajdmvobs</artifactId>
+  <artifactId>govermentvirginiadmvjobs</artifactId>
   <version>1.0.0</version>
-  <name>GovermentVirginiajDMVobs</name>
+  <name>GovermentVirginiaDMVJobs</name>
   <description>Observer for public government job boards. Pages listings into a grid and a SQLite database.</description>
 
   <properties>
@@ -50,7 +50,7 @@
   </dependencies>
 
   <build>
-    <finalName>govermentvirginiajdmvobs</finalName>
+    <finalName>govermentvirginiadmvjobs</finalName>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>

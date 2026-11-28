@@ -36,7 +36,7 @@ class JobDiffTest {
     }
 
     private static JobPosting job(String title, String url, String closing, String location) {
-        return new JobPosting("virginia", "GovermentVirginiajobs", title, url, "", "Full-Time", location, closing,
+        return new JobPosting("virginia", "GovermentVirginiaDMVJobs", title, url, "", "Full-Time", location, closing,
                 "Courts", "", "", "", "", "", "", "", "", 1);
     }
 }

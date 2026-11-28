@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CsvFilesTest {
     @Test
     void roundTripsQuotes() {
-        JobPosting job = new JobPosting("virginia", "GovermentVirginiajobs", "Clerk, Senior",
+        JobPosting job = new JobPosting("virginia", "GovermentVirginiaDMVJobs", "Clerk, Senior",
                 "https://www.jobs.virginia.gov/jobs/1", "", "Full-Time", "Richmond", "", "Agency \"A\"",
                 "", "", "", "", "", "", "", "Line one", 2);
         List<JobPosting> parsed = CsvFiles.parse(CsvFiles.toCsv(List.of(job)));
